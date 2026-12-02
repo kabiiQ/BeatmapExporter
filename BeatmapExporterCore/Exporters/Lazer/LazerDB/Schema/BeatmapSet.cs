@@ -19,6 +19,7 @@ namespace BeatmapExporterCore.Exporters.Lazer.LazerDB.Schema
         public bool DeletePending { get; set; }
         public string Hash { get; set; } = string.Empty;
         public bool Protected { get; set; }
+        public short OnlineOffset { get; set; }
 
         // Author kabii
         IList<Beatmap>? selected = null; // backing field for SelectedBeatmaps

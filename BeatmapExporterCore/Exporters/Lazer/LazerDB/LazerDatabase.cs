@@ -8,8 +8,8 @@ namespace BeatmapExporterCore.Exporters.Lazer.LazerDB
 {
     public class LazerDatabase
     {
-        public const int LazerSchemaVersion = 52;
-        public const string FirstLazerVersion = "2026.920.0-lazer";
+        public const int LazerSchemaVersion = 53;
+        public const string FirstLazerVersion = "2026.1201.0-tachyon";
 
         readonly string database;
         readonly string filesDirectory;

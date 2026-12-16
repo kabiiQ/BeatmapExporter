@@ -46,11 +46,11 @@ namespace BeatmapExporterGUI.ViewModels.Settings
         {
             await Exporter.RealmScheduler.Schedule(() =>
             {
-                BeatmapFilters = Exporter.Lazer!.Filters()
+                Exporter.Lazer!.UpdateSelectedBeatmaps();
+                
+                BeatmapFilters = Exporter.Lazer.Filters()
                     .Select(filter => $"+ {filter.Description} ({filter.DiffCount} beatmaps)")
                     .ToList(); // ToList is essential to build filter list on the RealmScheduler thread only
-
-                Exporter.Lazer.UpdateSelectedBeatmaps();
             });
 
             OnPropertyChanged(nameof(ShouldDisplayFilterMode));

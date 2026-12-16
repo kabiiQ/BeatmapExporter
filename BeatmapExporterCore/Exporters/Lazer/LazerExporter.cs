@@ -592,9 +592,7 @@ namespace BeatmapExporterCore.Exporters.Lazer
         /// <param name="collectionFailure">An optional callback to notify users on a collection filter mismatch.</param>
         public void UpdateSelectedBeatmaps(Action<string>? collectionFailure = null)
         {
-            List<string> collFilters = new();
             List<BeatmapFilter> beatmapFilters = new();
-            bool negateColl = false;
             foreach (var filter in Configuration.Filters)
             {
                 // Validate collection filter requests
@@ -628,34 +626,29 @@ namespace BeatmapExporterCore.Exporters.Lazer
                             collectionFailure?.Invoke(requestedFilter);
                         }
                     }
-                    collFilters.AddRange(filteredCollections);
-                    negateColl = filter.Negated;
+                    
+                    // re-build filter to cache for iteration of beatmaps
+                    // build list of beatmap ids from selected collections
+                    var includedHashes = Collections
+                        .Where(c => filteredCollections.Any(c => c == "-all") switch
+                        {
+                            true => true,
+                            false => filteredCollections.Any(filter => string.Equals(filter, c.Key, StringComparison.OrdinalIgnoreCase))
+                        })
+                        .SelectMany(c => c.Value.Beatmaps.Select(b => b.ID))
+                        .ToList();
+                    
+                    string desc = string.Join(", ", filteredCollections);
+                    BeatmapFilter collFilter = new(desc, filter.Negated,
+                        b => includedHashes.Contains(b.ID),
+                        FilterTemplate.Collections);
+                    
+                    // with placeholder collection filter removed, add re-built filter 
+                    beatmapFilters.Add(collFilter);
                 }
 
                 else // this filter is not a collection filter
                     beatmapFilters.Add(filter);
-            }
-
-            // re-build 'collection' filters to optimize/cache iteration of beatmaps/collections for these
-            if (collFilters.Count > 0)
-            {
-                // build list of beatmap ids from selected filters
-                var includedHashes = Collections
-                    .Where(c => collFilters.Any(c => c == "-all") switch
-                    {
-                        true => true,
-                        false => collFilters.Any(filter => string.Equals(filter, c.Key, StringComparison.OrdinalIgnoreCase))
-                    })
-                    .SelectMany(c => c.Value.Beatmaps.Select(b => b.ID))
-                    .ToList();
-
-                string desc = string.Join(", ", collFilters);
-                BeatmapFilter collFilter = new(desc, negateColl,
-                    b => includedHashes.Contains(b.ID),
-                    FilterTemplate.Collections);
-
-                // with placeholder collection filters removed, add re-built filter 
-                beatmapFilters.Add(collFilter);
             }
 
             // Apply rebuilt collection filter
